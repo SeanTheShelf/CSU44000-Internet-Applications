@@ -1,0 +1,179 @@
+<!-- development version, includes helpful console warnings-->
+<script src="https://cdn.jsdelivr.net/npm/vue/dist/vue.js"></script>
+<div id="app">
+    <h1>Welcome to the Weather Reporter!</h1>
+    Going on a trip? Please enter where you're going!
+    <br>
+    Please enter your holiday destination: <input v-model="area"> <br><br>
+
+    <button v-on:click="GetReport">Tell me the weather, weatherman!!!</button>
+    <br>
+
+    <span v-if="error">
+        <br />
+        <br />
+        <font color="red">{{errorMessage}}</font>
+    </span>
+
+    <div v-if="!error && weatherReport != null">
+        <p>
+            <span>{{ areaMessage }}</span>
+        </p>
+    </div>
+
+    <div v-if="!error && weatherReport != null">
+        <p>
+            <b>Rain:</b>
+            <span v-if="rainfall">It's looking a bit wet out, be sure to pack an umbrella and a raincoat!</span>
+            <span v-if="!rainfall">You're grand! Looks like your trip will be all dry!</span>
+        </p>
+    </div>
+    
+    <table v-if="!error && weatherReport != null">
+        <thead>
+            <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Average Temperature</th>
+                <th scope="col">Rainfall</th>
+                <th scope="col">Wind Speed</th>
+                <th scope="col">Temperature range</th>
+            </tr>
+        </thead>
+        <tbody>
+            <template v-for="(forecast, date) in weatherReport">
+                <tr>
+                    <th scope="row">{{ date }}</th>
+                    <td>{{ forecast.avgTemp }}°C</td>
+                    <td>{{ forecast.totalRain }}mm</td>
+                    <td>{{ forecast.avgWindSpeed }}m/s</td>
+                    <td>{{ forecast.minTemp }}°C - {{ forecast.maxTemp }}°C</td>
+                </tr>
+            </template>
+        </tbody>
+    </table>
+
+    <table v-if="!error && pollutants != null">
+        <thead>
+            <tr>
+                <th scope="col">Pollutant</th>
+                <th scope="col">Levels</th>
+            </tr>
+        </thead>
+        <tbody>
+            <template v-for="(level, pollutant) in pollutants">
+                <tr>
+                    <th scope="row">{{ pollutant }}</th>
+                    <td>{{ level }}</td>
+                </tr>
+            </template>
+        </tbody>
+    </table>
+
+    <div v-if="!error && pollutants != null">
+        <p>
+            <span v-if="pollutants.co>4400">CO levels are elevated in this area, this can result in headaches, dizziness, nausea and difficulty breathing.</span>
+            <br v-if="pollutants.co>4400">
+            <span v-if="pollutants.no2>40">NO2 levels are elevated in this area, this can result in severe coughing, choking, headaches, nausea, abdominal pain, and shortness of breath.</span>
+            <br v-if="pollutants.no2>40">
+            <span v-if="pollutants.o3>60">03 levels are elevated in this area, this can result in coughing, throat irritation, and difficulty breathing as well as worsening bronchitis or asthma.</span>
+            <br v-if="pollutants.o3>60">
+            <span v-if="pollutants.so2>20">SO2 levels are elevated in this area, this can affect lung function, worsen asthma attacks, and worsen existing heart disease in sensitive groups.</span>
+            <br v-if="pollutants.so2>20">
+            <span v-if="pollutants.pm2_5>10">PM2.5 levels are elevated in this area, this can result in heart disease, asthma, and low birth weight for those currently pregnant.</span>
+            <br v-if="pollutants.pm2_5>10">
+            <span v-if="pollutants.pm10>20">PM10 levels are elevated in this area, this can cause respiratory symptoms like coughing, a runny nose, and stinging eyes, and can worsen conditions like asthma and chronic obstructive pulmonary disease</span>
+        </p>
+    </div>
+
+    <div v-if="!error && weatherReport != null && pokeNo == 351">
+        <b>Wow! Your Castform changed with the weather!</b>
+        <br>
+        <img v-if="weatherType=='Mild' && !rainfall" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/351.png alt="Castform Mild forme image">
+        <img v-if="weatherType=='Hot'" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10013.png alt="Castform Sunny forme image">
+        <img v-if="weatherType=='Mild' && rainfall" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10014.png alt="Castform Rain forme image">
+        <img v-if="weatherType=='Cold'" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10015.png alt="Castform Cold forme image">
+        <br>
+        <span>{{ pokedex }}</span>
+    </div>
+
+    <div v-if="!error && weatherReport != null && pokeNo == 382">
+        <b>Incredible! It seems like this rain was caused by Kyogre!</b>
+        <br>
+        <img v-if="alt==false" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/382.png alt="Kyogre image">
+        <img v-if="alt==true" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10077.png alt="Primal Kyogre image">
+        <br>
+        <span>{{ pokedex }}</span>
+    </div>
+
+    <div v-if="!error && weatherReport != null && pokeNo == 383">
+        <b>That heat! This has to be the work of Groudon!</b>
+        <br>
+        <img v-if="alt==false" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/383.png alt="Groudon image">
+        <img v-if="alt==true" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10078.png alt="Primal Groudon image">
+        <br>
+        <span>{{ pokedex }}</span>
+    </div>
+
+    <div v-if="!error && weatherReport != null && pokeNo == 384">
+        <b>It's so windy! Rayquaza must be flying about!</b>
+        <br>
+        <img v-if="alt==false" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/384.png alt="Rayquaza image">
+        <img v-if="alt==true" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10079.png alt="Mega Rayquaza image">
+        <br>
+        <span>{{ pokedex }}</span>
+    </div>
+</div>
+
+<script>
+    var app = new Vue({
+        el: '#app',
+        data: {
+            area: '',
+            areaMessage: '',
+            weatherReport: null,
+            rainfall: null,
+            weatherType: null,
+            pollutants: null,
+            pokeNo: null,
+            pokedex: '',
+            alt: null,
+            error: false,
+            errorMessage: ''
+        },
+        methods: {
+            GetReport: getReport
+        }
+    })
+    function getReport() {
+        console.log("getReport called")
+        let prom = fetch(`http://localhost:3000/WeatherApp/${this.area}`)
+        prom
+            .then(response => {
+                if (!response.ok)
+                    throw Error(response.statusText);
+                return response.json();
+            })
+            .then(response => {
+                this.weatherReport = response.weatherReport
+                this.rainfall = response.rainfall
+                this.weatherType = response.weatherType
+                this.pollutants = response.pollutants
+                this.pokeNo = response.pokeNo
+                this.pokedex = response.pokedex
+                this.alt = response.alt
+                this.error = false
+                if(this.weatherType=='Cold')
+                    this.areaMessage = `Brrrrrr! It's getting chilly out there in ${this.area}, it's less than 8°C on average, you should pack some gloves, a scarf and your warmest coat!`
+                else if(this.weatherType=='Hot')
+                    this.areaMessage = `Ouch! It's quite hot in ${this.area}, on average over 24°C, you should pack some light clothes, some sunscreen and some extra money for ice cream!`
+                else
+                    this.areaMessage = `It's rather pleasant in ${this.area} for the next few days, you shouldn't need any special clothes besides your sunday best!`
+            }).catch(error => {
+                console.error(error);
+
+                // Set error messages
+                this.error = true;
+                this.errorMessage = `Sorry! We can't find information for ${this.area}, please try again!`;
+            });
+    }
+</script>
