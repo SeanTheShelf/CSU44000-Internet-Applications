@@ -100,9 +100,9 @@ function weather(req,res){
             }
         }
 
-        if((threeDayWind>12)&&(!rainfall)){
+        if((threeDayWind>15)&&((threeDayWind/2)>threeDayRain)){
             pokeNo = 384
-            if(threeDayWind>15){
+            if(threeDayWind>18){
                 alt = true
             }
         }

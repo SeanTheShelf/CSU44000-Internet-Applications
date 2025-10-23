@@ -1,10 +1,52 @@
 <!-- development version, includes helpful console warnings-->
 <script src="https://cdn.jsdelivr.net/npm/vue/dist/vue.js"></script>
+<style>
+    body {
+        background-image: url('PokemonRubyClearSky.jpg');
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        background-size: 100% 100%;
+    }
+
+    table {
+        text-align: center;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        border: 1px solid;
+    }
+
+    thead {
+        background-color: rgba(43, 156, 255, 0.99);
+    }
+
+    tbody {
+        background-color: rgba(255, 255, 255, 0.5);
+    }
+
+    span {
+        font-size: 18px;
+        background-color: rgba(200, 228, 252, 0.8);
+    }
+
+    #weatherDiv {
+        width: 49%;
+        float: left;
+        margin-right: 5px;
+    }
+
+    #pokemonDiv {
+        width: 49%;
+        float: left;
+    }
+</style>
+<h1>Welcome to the Pokémon Weather Reporter!</h1>
 <div id="app">
-    <h1>Welcome to the Weather Reporter!</h1>
-    Going on a trip? Please enter where you're going!
+    <span>Going on a trip? Please enter where you're going!</span>
     <br>
-    Please enter your holiday destination: <input v-model="area"> <br><br>
+    <br> <input v-model="area">
 
     <button v-on:click="GetReport">Tell me the weather, weatherman!!!</button>
     <br>
@@ -15,112 +57,137 @@
         <font color="red">{{errorMessage}}</font>
     </span>
 
-    <div v-if="!error && weatherReport != null">
-        <p>
+    <div id="weatherDiv">
+        <p v-if="!error && weatherReport != null">
             <span>{{ areaMessage }}</span>
         </p>
-    </div>
-
-    <div v-if="!error && weatherReport != null">
-        <p>
+        <p v-if="!error && weatherReport != null">
             <b>Rain:</b>
-            <span v-if="rainfall">It's looking a bit wet out, be sure to pack an umbrella and a raincoat!</span>
+            <span v-if="rainfall">It's looking a bit wet, be sure to pack an umbrella and a raincoat!</span>
             <span v-if="!rainfall">You're grand! Looks like your trip will be all dry!</span>
         </p>
-    </div>
-    
-    <table v-if="!error && weatherReport != null">
-        <thead>
-            <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Average Temperature</th>
-                <th scope="col">Rainfall</th>
-                <th scope="col">Wind Speed</th>
-                <th scope="col">Temperature range</th>
-            </tr>
-        </thead>
-        <tbody>
-            <template v-for="(forecast, date) in weatherReport">
+        <table v-if="!error && weatherReport != null">
+            <thead>
                 <tr>
-                    <th scope="row">{{ date }}</th>
-                    <td>{{ forecast.avgTemp }}°C</td>
-                    <td>{{ forecast.totalRain }}mm</td>
-                    <td>{{ forecast.avgWindSpeed }}m/s</td>
-                    <td>{{ forecast.minTemp }}°C - {{ forecast.maxTemp }}°C</td>
+                    <th scope="col">Date </th>
+                    <th scope="col">Avg. Temp </th>
+                    <th scope="col">Rainfall </th>
+                    <th scope="col">Wind Speed </th>
+                    <th scope="col">Temp. Range </th>
                 </tr>
-            </template>
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                <template v-for="(forecast, date) in weatherReport">
+                    <tr>
+                        <th scope="row">{{ date }}</th>
+                        <td>{{ forecast.avgTemp }}°C</td>
+                        <td>{{ forecast.totalRain }}mm</td>
+                        <td>{{ forecast.avgWindSpeed }}m/s</td>
+                        <td>{{ forecast.minTemp }}°C - {{ forecast.maxTemp }}°C</td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
 
-    <table v-if="!error && pollutants != null">
-        <thead>
-            <tr>
-                <th scope="col">Pollutant</th>
-                <th scope="col">Levels</th>
-            </tr>
-        </thead>
-        <tbody>
-            <template v-for="(level, pollutant) in pollutants">
+        <br>
+
+        <table v-if="!error && pollutants != null">
+            <thead>
                 <tr>
-                    <th scope="row">{{ pollutant }}</th>
-                    <td>{{ level }}</td>
+                    <th scope="col">Pollutant </th>
+                    <th scope="col">Levels</th>
                 </tr>
-            </template>
-        </tbody>
-    </table>
-
-    <div v-if="!error && pollutants != null">
-        <p>
-            <span v-if="pollutants.co>4400">CO levels are elevated in this area, this can result in headaches, dizziness, nausea and difficulty breathing.</span>
+            </thead>
+            <tbody>
+                <template v-for="(level, pollutant) in pollutants">
+                    <tr>
+                        <th scope="row">{{ pollutant }}</th>
+                        <td>{{ level }}</td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+        <p v-if="!error && pollutants != null">
+            <span v-if="pollutants.co>4400">CO levels are elevated in this area, this can result in headaches,
+                dizziness, nausea and difficulty breathing.</span>
             <br v-if="pollutants.co>4400">
-            <span v-if="pollutants.no2>40">NO2 levels are elevated in this area, this can result in severe coughing, choking, headaches, nausea, abdominal pain, and shortness of breath.</span>
+            <span v-if="pollutants.no2>40">NO2 levels are elevated in this area, this can result in severe coughing,
+                choking, headaches and nausea.</span>
             <br v-if="pollutants.no2>40">
-            <span v-if="pollutants.o3>60">03 levels are elevated in this area, this can result in coughing, throat irritation, and difficulty breathing as well as worsening bronchitis or asthma.</span>
+            <span v-if="pollutants.o3>60">03 levels are elevated in this area, this can result in coughing, throat
+                irritation, and difficulty breathing.</span>
             <br v-if="pollutants.o3>60">
-            <span v-if="pollutants.so2>20">SO2 levels are elevated in this area, this can affect lung function, worsen asthma attacks, and worsen existing heart disease in sensitive groups.</span>
+            <span v-if="pollutants.so2>20">SO2 levels are elevated in this area, this can affect lung function and
+                worsen asthma attacks or existing heart diseases.</span>
             <br v-if="pollutants.so2>20">
-            <span v-if="pollutants.pm2_5>10">PM2.5 levels are elevated in this area, this can result in heart disease, asthma, and low birth weight for those currently pregnant.</span>
+            <span v-if="pollutants.pm2_5>10">PM2.5 levels are elevated in this area, this can result in heart disease
+                and asthma.</span>
             <br v-if="pollutants.pm2_5>10">
-            <span v-if="pollutants.pm10>20">PM10 levels are elevated in this area, this can cause respiratory symptoms like coughing, a runny nose, and stinging eyes, and can worsen conditions like asthma and chronic obstructive pulmonary disease</span>
+            <span v-if="pollutants.pm10>20">PM10 levels are elevated in this area, this can result in stinging eyes, and
+                can worsen conditions like asthma.</span>
         </p>
     </div>
 
-    <div v-if="!error && weatherReport != null && pokeNo == 351">
-        <b>Wow! Your Castform changed with the weather!</b>
+    <br>
+    <div id="pokemonDiv" v-if="!error && weatherReport != null && pokeNo == 351">
+        <b style="background-color: rgba(200, 228, 252, 0.8);">Wow! Your Castform changed with the weather!</b>
         <br>
-        <img v-if="weatherType=='Mild' && !rainfall" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/351.png alt="Castform Mild forme image">
-        <img v-if="weatherType=='Hot'" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10013.png alt="Castform Sunny forme image">
-        <img v-if="weatherType=='Mild' && rainfall" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10014.png alt="Castform Rain forme image">
-        <img v-if="weatherType=='Cold'" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10015.png alt="Castform Cold forme image">
-        <br>
-        <span>{{ pokedex }}</span>
+        <p style="border-style:solid; border-width:5px; border-color:maroon; border-radius:5px;
+        background-color:grey">{{ pokedex }}</p>
+        <img v-if="weatherType=='Mild' && !rainfall"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/351.png
+            alt="Castform Mild forme image">
+        <img v-if="weatherType=='Hot'"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10013.png
+            alt="Castform Sunny forme image">
+        <img v-if="weatherType=='Mild' && rainfall"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10014.png
+            alt="Castform Rain forme image">
+        <img v-if="weatherType=='Cold'"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10015.png
+            alt="Castform Cold forme image">
     </div>
 
-    <div v-if="!error && weatherReport != null && pokeNo == 382">
-        <b>Incredible! It seems like this rain was caused by Kyogre!</b>
+    <div id="pokemonDiv" v-if="!error && weatherReport != null && pokeNo == 382" style="float: right;">
+        <b v-if="alt==false" style="background-color: rgba(200, 228, 252, 0.8);">Incredible! It seems like this rain was caused by Kyogre!</b>
+        <b v-if="alt==true" style="background-color: rgba(200, 228, 252, 0.8);">This rain is so heavy! Primal Kyogre must have been awakened!</b>
         <br>
-        <img v-if="alt==false" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/382.png alt="Kyogre image">
-        <img v-if="alt==true" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10077.png alt="Primal Kyogre image">
-        <br>
-        <span>{{ pokedex }}</span>
+        <p style="border-style:solid; border-width:5px; border-color:maroon; border-radius:5px;
+        background-color:grey">{{ pokedex }}</p>
+        <img v-if="alt==false"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/382.png
+            alt="Kyogre image">
+        <img v-if="alt==true"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10077.png
+            alt="Primal Kyogre image">
     </div>
 
-    <div v-if="!error && weatherReport != null && pokeNo == 383">
-        <b>That heat! This has to be the work of Groudon!</b>
+    <div id="pokemonDiv" v-if="!error && weatherReport != null && pokeNo == 383">
+        <b v-if="alt==false" style="background-color: rgba(200, 228, 252, 0.8);">That heat! This has to be the work of Groudon!</b>
+        <b v-if="alt==true" style="background-color: rgba(200, 228, 252, 0.8);">It's sweltering! Did someone awaken Primal Groudon???</b>
         <br>
-        <img v-if="alt==false" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/383.png alt="Groudon image">
-        <img v-if="alt==true" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10078.png alt="Primal Groudon image">
-        <br>
-        <span>{{ pokedex }}</span>
+        <p style="border-style:solid; border-width:5px; border-color:maroon; border-radius:5px;
+        background-color:grey">{{ pokedex }}</p>
+        <img v-if="alt==false"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/383.png
+            alt="Groudon image">
+        <img v-if="alt==true"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10078.png
+            alt="Primal Groudon image">
     </div>
 
-    <div v-if="!error && weatherReport != null && pokeNo == 384">
-        <b>It's so windy! Rayquaza must be flying about!</b>
+    <div id="pokemonDiv" v-if="!error && weatherReport != null && pokeNo == 384">
+        <b v-if="alt==false" style="background-color: rgba(200, 228, 252, 0.8);">It's so windy! Rayquaza must be flying about!</b>
+        <b v-if="alt==true" style="background-color: rgba(200, 228, 252, 0.8);">Woah! This storm must be due to Mega Rayquaza!!!</b>
         <br>
-        <img v-if="alt==false" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/384.png alt="Rayquaza image">
-        <img v-if="alt==true" src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10079.png alt="Mega Rayquaza image">
-        <br>
-        <span>{{ pokedex }}</span>
+        <p style="border-style:solid; border-width:5px; border-color:maroon; border-radius:5px;
+        background-color:grey">{{ pokedex }}</p>
+        <img v-if="alt==false"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/384.png
+            alt="Rayquaza image">
+        <img v-if="alt==true"
+            src=https://raw.githubusercontent.com/PokeAPI/sprites/ca5a7886c10753144e6fae3b69d45a4d42a449b4/sprites/pokemon/other/official-artwork/10079.png
+            alt="Mega Rayquaza image">
     </div>
 </div>
 
@@ -162,9 +229,9 @@
                 this.pokedex = response.pokedex
                 this.alt = response.alt
                 this.error = false
-                if(this.weatherType=='Cold')
-                    this.areaMessage = `Brrrrrr! It's getting chilly out there in ${this.area}, it's less than 8°C on average, you should pack some gloves, a scarf and your warmest coat!`
-                else if(this.weatherType=='Hot')
+                if (this.weatherType == 'Cold')
+                    this.areaMessage = `Brrrr! It's getting chilly in ${this.area}, it's less than 8°C on average, you should pack some gloves, a scarf and your warmest coat!`
+                else if (this.weatherType == 'Hot')
                     this.areaMessage = `Ouch! It's quite hot in ${this.area}, on average over 24°C, you should pack some light clothes, some sunscreen and some extra money for ice cream!`
                 else
                     this.areaMessage = `It's rather pleasant in ${this.area} for the next few days, you shouldn't need any special clothes besides your sunday best!`
